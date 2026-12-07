@@ -26,6 +26,7 @@ from app.models.auth import (
     UserRole,
     WebAuthnChallenge,
 )
+from app.models.decisions import ArchitectureDecision
 from app.models.governance import AuditLog, BackgroundJob, Notification
 from app.models.workspace import Organization, OrganizationMember, Project, ProjectMember
 
@@ -48,6 +49,7 @@ __all__ = [
     "ArchitectureComponent",
     "ArchitectureConnection",
     "ArchitectureVersion",
+    "ArchitectureDecision",
     "AnalysisResult",
     "ArchitectureIssue",
     "Recommendation",
