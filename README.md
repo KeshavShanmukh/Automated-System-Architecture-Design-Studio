@@ -7,6 +7,7 @@ documentation (PDF). It needs **no external AI or authentication API keys**.
 ## Features
 - Visual architecture designer (React Flow) with versioned workspaces and diagrams
 - Rule-based architecture analysis and pattern recommendation engines
+- GitHub import: scan any public repository by `owner/repo` or URL (github.com only, size-capped, redirect-checked)
 - Static codebase and dependency analyzers (complexity via radon, graphs via networkx)
 - Documentation generator (PDF via reportlab) with version history
 - Architecture Decision Records (ADRs): per-project decision log with lifecycle (proposed → accepted → deprecated/superseded), supersession links, tags, search and Markdown export
