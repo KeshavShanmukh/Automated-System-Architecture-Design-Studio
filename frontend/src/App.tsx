@@ -3,6 +3,7 @@ import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { Layout } from './components/Layout';
 import { AdminPanelPage } from './pages/AdminPanelPage';
 import { ArchitectureAnalysisPage } from './pages/ArchitectureAnalysisPage';
+import { ArchitectureDecisionsPage } from './pages/ArchitectureDecisionsPage';
 import { ArchitectureDesignerPage } from './pages/ArchitectureDesignerPage';
 import { CodebaseAnalyzerPage } from './pages/CodebaseAnalyzerPage';
 import { DashboardPage } from './pages/DashboardPage';
@@ -58,6 +59,7 @@ export function App() {
           <Route path="/codebase" element={<CodebaseAnalyzerPage />} />
           <Route path="/docs" element={<DocumentationCenterPage />} />
           <Route path="/versions" element={<VersionHistoryPage />} />
+          <Route path="/decisions" element={<ArchitectureDecisionsPage />} />
           <Route path="/reports" element={<ReportsPage />} />
           <Route path="/profile" element={<UserProfilePage />} />
           <Route path="/security" element={<SecuritySettingsPage />} />
