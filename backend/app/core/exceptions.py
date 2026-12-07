@@ -38,7 +38,7 @@ class ConflictError(AppError):
 
 class ValidationDomainError(AppError):
     def __init__(self, message: str, code: str = "VALIDATION_ERROR", details: dict | None = None):
-        super().__init__(message=message, code=code, status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, details=details)
+        super().__init__(message=message, code=code, status_code=422, details=details)
 
 
 class RateLimitError(AppError):
@@ -57,7 +57,7 @@ def register_exception_handlers(app: FastAPI) -> None:
     @app.exception_handler(RequestValidationError)
     async def handle_validation_error(_: Request, exc: RequestValidationError) -> JSONResponse:
         return JSONResponse(
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            status_code=422,
             content={
                 "error": {
                     "code": "REQUEST_VALIDATION_ERROR",

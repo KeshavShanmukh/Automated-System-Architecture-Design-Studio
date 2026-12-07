@@ -25,6 +25,7 @@ from app.engines.diagram_gen.generator import (
 )
 from app.engines.doc_gen.generator import generate_documentation_content, render_pdf_from_markdown
 from app.engines.recommendation.engine import evaluate_patterns
+from app.integrations.github import download_repo_zip, parse_repo_ref
 from app.models.analysis import (
     AnalysisResult,
     ArchitectureIssue,
@@ -267,6 +268,20 @@ class AnalysisOrchestrationService:
             raise
         finally:
             shutil.rmtree(tmp_root, ignore_errors=True)
+
+    async def scan_github_codebase(
+        self, project_id: str, user_id: str, repo: str, ref: str | None = None
+    ) -> CodebaseScan:
+        target = parse_repo_ref(repo, ref)
+        raw = await download_repo_zip(target, self.settings.max_upload_zip_bytes)
+        scan = await self.scan_zip_codebase(project_id, user_id, target.zip_name, raw)
+        scan.scan_mode = "github"
+        scan.source_label = target.label
+        await self.audit.log(
+            "codebase.scanned.github", "project", project_id, actor_user_id=user_id, details={"repo": target.label}
+        )
+        await self.session.commit()
+        return scan
 
     async def scan_local_codebase(self, project_id: str, user_id: str, local_path: str) -> CodebaseScan:
         target = Path(local_path).resolve()

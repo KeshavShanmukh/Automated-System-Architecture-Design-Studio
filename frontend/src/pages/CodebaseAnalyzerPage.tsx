@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { FileCode2, FolderSearch, GitGraph, Upload } from 'lucide-react';
+import { FileCode2, FolderSearch, GitGraph, Github, Upload } from 'lucide-react';
 import { apiRequest } from '../api/client';
 import { useAuthStore } from '../stores/useAuthStore';
 import type { CodebaseScan } from '../types';
+import { isValidGithubRepo } from '../utils/githubRepo';
 
 export function CodebaseAnalyzerPage() {
   const navigate = useNavigate();
@@ -11,6 +12,8 @@ export function CodebaseAnalyzerPage() {
   const [scans, setScans] = useState<CodebaseScan[]>([]);
   const [selected, setSelected] = useState<CodebaseScan | null>(null);
   const [localPath, setLocalPath] = useState('');
+  const [githubRepo, setGithubRepo] = useState('');
+  const [githubRef, setGithubRef] = useState('');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
 
@@ -65,6 +68,28 @@ export function CodebaseAnalyzerPage() {
     }
   }
 
+  async function handleGithubScan(e: React.FormEvent) {
+    e.preventDefault();
+    if (!activeProjectId || !isValidGithubRepo(githubRepo)) {
+      setError("Enter a GitHub repository as 'owner/repo' or a github.com URL.");
+      return;
+    }
+    setError('');
+    setBusy(true);
+    try {
+      const scan = await apiRequest<CodebaseScan>(`/projects/${activeProjectId}/codebase/scan-github`, {
+        method: 'POST',
+        body: JSON.stringify({ repo: githubRepo.trim(), ref: githubRef.trim() || null }),
+      });
+      setSelected(scan);
+      await loadScans();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'GitHub scan failed.');
+    } finally {
+      setBusy(false);
+    }
+  }
+
   async function convertToDiagram() {
     if (!selected) return;
     await apiRequest(`/codebase/scans/${selected.id}/to-diagram`, { method: 'POST' });
@@ -106,6 +131,29 @@ export function CodebaseAnalyzerPage() {
           </button>
         </form>
       </div>
+
+      <form onSubmit={handleGithubScan} className="p-5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 flex flex-wrap items-center gap-2">
+        <Github className="w-5 h-5 text-slate-400 shrink-0" />
+        <input
+          type="text"
+          value={githubRepo}
+          onChange={(e) => setGithubRepo(e.target.value)}
+          placeholder="Public GitHub repo: owner/repo or URL"
+          aria-label="GitHub repository"
+          className="flex-1 min-w-[220px] rounded-lg border border-slate-700 bg-transparent px-3 py-2 text-xs"
+        />
+        <input
+          type="text"
+          value={githubRef}
+          onChange={(e) => setGithubRef(e.target.value)}
+          placeholder="Branch/tag (optional)"
+          aria-label="Branch or tag"
+          className="w-44 rounded-lg border border-slate-700 bg-transparent px-3 py-2 text-xs"
+        />
+        <button type="submit" disabled={busy || !activeProjectId} className="px-4 py-2 rounded-lg bg-brand-600 text-white text-xs font-semibold">
+          Scan GitHub
+        </button>
+      </form>
 
       {selected ? (
         <div className="space-y-4">
