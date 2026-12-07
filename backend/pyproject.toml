@@ -53,3 +53,7 @@ target-version = "py312"
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP"]
 ignore = ["B008", "E501", "E741", "UP046"]  # B008: FastAPI Depends() defaults are idiomatic; E501: long lines tolerated
+
+[tool.coverage.run]
+source = ["app"]
+concurrency = ["greenlet", "thread"]
