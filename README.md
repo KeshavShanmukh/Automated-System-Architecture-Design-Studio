@@ -9,6 +9,7 @@ documentation (PDF). It needs **no external AI or authentication API keys**.
 - Rule-based architecture analysis and pattern recommendation engines
 - Static codebase and dependency analyzers (complexity via radon, graphs via networkx)
 - Documentation generator (PDF via reportlab) with version history
+- Architecture Decision Records (ADRs): per-project decision log with lifecycle (proposed → accepted → deprecated/superseded), supersession links, tags, search and Markdown export
 - Security: Argon2 password hashing, TOTP, WebAuthn passkeys, RBAC, CSRF, field encryption, audit log
 
 ## Tech stack

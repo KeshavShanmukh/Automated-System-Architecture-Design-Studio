@@ -222,3 +222,20 @@ export interface DashboardSummary {
     created_at: string;
   }[];
 }
+
+export type DecisionStatus = 'proposed' | 'accepted' | 'rejected' | 'deprecated' | 'superseded';
+
+export interface ArchitectureDecision {
+  id: string;
+  project_id: string;
+  number: number;
+  title: string;
+  status: DecisionStatus;
+  context: string;
+  decision: string;
+  consequences: string;
+  tags: string[];
+  supersedes_id: string | null;
+  created_at: string;
+  updated_at: string;
+}
