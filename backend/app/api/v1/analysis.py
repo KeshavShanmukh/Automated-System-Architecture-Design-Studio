@@ -11,7 +11,12 @@ from app.db.session import get_db
 from app.models.analysis import ArchitectureIssue
 from app.repositories.analysis_repo import AnalysisRepository
 from app.repositories.architecture_repo import ArchitectureRepository
-from app.schemas.architecture import IssueStatusUpdate, LocalCodebaseScanRequest, RecommendationInput
+from app.schemas.architecture import (
+    GitHubScanRequest,
+    IssueStatusUpdate,
+    LocalCodebaseScanRequest,
+    RecommendationInput,
+)
 from app.services.analysis_service import AnalysisOrchestrationService
 from app.services.workspace_service import WorkspaceService
 
@@ -236,3 +241,24 @@ async def codebase_scan_to_diagram(
     await WorkspaceService(db).require_project_access(scan.project_id, ctx.user.id, ctx.is_admin, write=True)
     diag = await AnalysisOrchestrationService(db).scan_to_diagram(scan_id, ctx.user.id, name)
     return {"diagram_id": diag.id, "name": diag.name, "component_count": len(diag.components)}
+
+
+@router.post("/projects/{project_id}/codebase/scan-github", status_code=status.HTTP_201_CREATED)
+async def scan_github_codebase(
+    project_id: str,
+    payload: GitHubScanRequest,
+    ctx: CurrentContext = Depends(require_permissions("analysis:run")),
+    db: AsyncSession = Depends(get_db),
+):
+    await WorkspaceService(db).require_project_access(project_id, ctx.user.id, ctx.is_admin, write=True)
+    scan = await AnalysisOrchestrationService(db).scan_github_codebase(project_id, ctx.user.id, payload.repo, payload.ref)
+    return {
+        "id": scan.id,
+        "source_label": scan.source_label,
+        "scan_mode": scan.scan_mode,
+        "total_files": scan.total_files,
+        "total_loc": scan.total_loc,
+        "languages": scan.languages_json,
+        "report": scan.report_json,
+        "created_at": scan.created_at,
+    }

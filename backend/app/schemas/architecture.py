@@ -107,3 +107,8 @@ class IssueStatusUpdate(BaseModel):
 
 class AdminRoleAssignRequest(BaseModel):
     role_name: str
+
+
+class GitHubScanRequest(BaseModel):
+    repo: str = Field(min_length=3, max_length=200, description="'owner/repo' or a github.com URL")
+    ref: str | None = Field(default=None, max_length=200, description="Branch, tag or commit; default branch if omitted")
